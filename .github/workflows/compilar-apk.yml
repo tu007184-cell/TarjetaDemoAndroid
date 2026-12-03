@@ -1,0 +1,42 @@
+
+name: Compilar APK Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extraer proyecto
+        run: |
+          unzip -o TarjetaDemoAndroid-Listo-para-Compilar.zip -d proyecto
+          find proyecto -name settings.gradle -o -name settings.gradle.kts
+
+      - name: Compilar APK
+        run: |
+          DIR=$(dirname "$(find proyecto -name settings.gradle -o -name settings.gradle.kts | head -1)")
+          cd "$DIR"
+          gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tarjeta-Demo-APK
+          path: proyecto/**/app/build/outputs/apk/debug/*.apk
+          
